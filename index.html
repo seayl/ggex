@@ -7,51 +7,83 @@
   <style>
     body {
       margin: 0;
-      background-color: #000;
-      color: #fff;
+      background-color: #0b0b0b;
+      color: #eaeaea;
       font-family: 'Pretendard', -apple-system, sans-serif;
       overflow-x: hidden;
     }
+    
+    /* 스크롤 섹션 기본 설정 */
     .section {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      padding: 40px 20px;
       text-align: center;
       opacity: 0;
-      transform: translateY(30px);
-      transition: opacity 1s, transform 1s;
+      transform: translateY(40px);
+      transition: opacity 1.2s ease-out, transform 1.2s ease-out;
     }
     .section.visible {
       opacity: 1;
       transform: translateY(0);
     }
-    h1 { font-size: 3rem; margin-bottom: 10px; font-weight: 800; }
-    h2 { font-size: 1.5rem; margin-bottom: 30px; font-weight: 300; opacity: 0.8; }
-    p { font-size: 1.1rem; line-height: 1.6; max-width: 600px; margin-bottom: 20px; word-break: keep-all; }
     
-    /* 인터랙션 영역 디자인 */
+    /* 텍스트 타이포그래피 */
+    h1 { font-size: 3.5rem; margin-bottom: 10px; font-weight: 800; letter-spacing: -1px; }
+    h2 { font-size: 1.2rem; margin-bottom: 30px; font-weight: 300; opacity: 0.7; }
+    .title-desc { font-size: 1rem; color: #888; }
+    .artwork-title { font-size: 1.8rem; margin-top: 30px; margin-bottom: 10px; font-weight: 600; }
+    .artwork-desc { font-size: 1.1rem; line-height: 1.7; max-width: 600px; color: #ccc; word-break: keep-all; }
+    
+    /* 작품 이미지 공간 (나중에 실제 이미지로 교체할 부분) */
+    .artwork-frame {
+      width: 100%;
+      max-width: 800px;
+      height: 450px;
+      background-color: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 20px;
+      color: #555;
+      overflow: hidden;
+    }
+    /* 실제 이미지가 들어갈 때의 태그 설정 */
+    .artwork-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 입력 폼 영역 */
     .input-box {
       margin-top: 40px;
-      padding: 30px;
-      border: 1px solid #444;
+      padding: 40px;
+      border: 1px solid #333;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.02);
+      width: 100%;
+      max-width: 500px;
     }
     input[type="text"] {
       padding: 15px;
       font-size: 1.2rem;
-      border: none;
+      border: 1px solid #444;
       border-radius: 8px;
-      width: 250px;
-      margin-bottom: 15px;
+      width: 80%;
+      background: #000;
+      color: #fff;
+      margin-bottom: 20px;
       text-align: center;
     }
+    input[type="text"]:focus { outline: 1px solid #fff; }
     button {
-      padding: 15px 30px;
+      padding: 16px 40px;
       font-size: 1.1rem;
       background-color: #fff;
       color: #000;
@@ -59,122 +91,199 @@
       border-radius: 8px;
       cursor: pointer;
       font-weight: bold;
-      transition: transform 0.2s;
+      transition: all 0.2s;
     }
-    button:hover { transform: scale(1.05); }
-    
-    /* 전시 결과 화면 연결 선 디자인 */
-    #result-area {
+    button:hover { background-color: #ddd; transform: translateY(-2px); }
+
+    /* 전시 완료 후 나타나는 피날레 화면 */
+    #finale-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background-color: #000;
+      z-index: 100;
       display: none;
-      margin-top: 40px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
     }
+    
     .connection {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 20px;
-      font-size: 1.5rem;
+      font-size: 2rem;
       font-weight: bold;
+      margin-bottom: 40px;
     }
-    .dot {
-      width: 15px; height: 15px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 15px #fff;
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 20px #fff; }
+    .line { width: 150px; height: 1px; background: linear-gradient(90deg, #fff, rgba(255,255,255,0.1), #fff); }
+    .my-taste { color: #A0C4FF; }
+    .others-taste { color: #FFC6FF; }
+    
+    .finale-text {
+      text-align: center;
+      line-height: 1.8;
+      font-size: 1.2rem;
+      color: #bbb;
+      max-width: 600px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 2s ease-out 1s, transform 2s ease-out 1s; /* 선 연결 후 천천히 나타남 */
     }
-    .line {
-      width: 100px; height: 2px;
-      background: linear-gradient(90deg, #fff, rgba(255,255,255,0.2), #fff);
-      position: relative;
-    }
-    .my-taste { color: #A0C4FF; text-shadow: 0 0 10px #A0C4FF; }
-    .others-taste { color: #FFC6FF; text-shadow: 0 0 10px #FFC6FF; }
+    .finale-text.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
 
+  <!-- 도입부 -->
   <div class="section visible">
+    <p class="title-desc">온라인 인터랙티브 전시</p>
     <h1>취향은 옮는다</h1>
     <h2>님만 님이 아니라 기룬 것은 다 님이다.</h2>
-    <p>스크롤을 내려 나의 경계가 어떻게 바깥으로 번지는지 확인해 보세요.</p>
+    <p class="artwork-desc">무언가를 좋아하는 사람은 그 자체로 사람을 끌어들이는 힘이 있습니다.<br>아래로 스크롤하여 나와 타인의 경계가 어디까지 번지는지 확인해 보세요.</p>
   </div>
 
+  <!-- 작품 1 -->
   <div class="section">
-    <p>"가장 개인적인 생명의 리듬이 모여 파동을 이룹니다."</p>
-    <p>라파엘 로사노-헤머의 공간처럼,<br>우리가 무언가를 열렬히 좋아하는 에너지는 타인과 동조됩니다.</p>
+    <div class="artwork-frame">
+      <!-- 이미지 교체 방법: 이 텍스트 자리에 <img src="이미지주소.jpg" alt="Pulse Room"> 코드를 넣으세요 -->
+      [작품 이미지 영역] 라파엘 로사노-헤머, Pulse Room
+    </div>
+    <div class="artwork-title">라파엘 로사노-헤머, &lt;Pulse Room&gt; (2006)</div>
+    <p class="artwork-desc">가장 개인적인 생명의 리듬이 한 공간에 모여 거대한 빛의 파동을 이룹니다. 무언가를 열렬히 좋아하는 에너지는 메트로놈처럼 타인과 동조화됩니다.</p>
   </div>
 
+  <!-- 작품 2 -->
   <div class="section">
-    <p>"각자의 취향(점)들이 빈 방을 채우다 못해 경계를 지워버립니다."</p>
-    <p>쿠사마 야요이의 점들처럼,<br>나의 선호는 타인과 섞이며 자아의 경계를 허물고 바깥으로 번집니다.</p>
+    <div class="artwork-frame">
+      [작품 이미지 영역] 쿠사마 야요이, Obliteration Room
+    </div>
+    <div class="artwork-title">쿠사마 야요이, &lt;Obliteration Room&gt; (2002)</div>
+    <p class="artwork-desc">각자가 가진 고유한 취향(점)들이 빈 방을 채우다 못해 사물과 공간의 경계를 완전히 지워버립니다. 나를 붙드는 것은 내 바깥에서 오고, 나는 다시 바깥으로 향합니다.</p>
   </div>
 
+  <!-- 작품 3 -->
+  <div class="section">
+    <div class="artwork-frame">
+      [작품 이미지 영역] 김환기, 어디서 무엇이 되어 다시 만나랴
+    </div>
+    <div class="artwork-title">김환기, &lt;어디서 무엇이 되어 다시 만나랴&gt; (1970)</div>
+    <p class="artwork-desc">수많은 점들은 단순히 찍힌 것이 아니라 서로 번지고 스며들어 거대한 우주가 됩니다. 단절된 듯 보였던 우리는 취향을 통해 유기적으로 연결됩니다.</p>
+  </div>
+
+  <!-- 작품 4 -->
+  <div class="section">
+    <div class="artwork-frame">
+      [작품 이미지 영역] 펠릭스 곤잘레스-토레스, 무제
+    </div>
+    <div class="artwork-title">펠릭스 곤잘레스-토레스, &lt;무제(LA에서 로스의 초상)&gt;</div>
+    <p class="artwork-desc">관람객이 사탕을 가져가며 작품의 물리적 무게는 줄어들지만, 그 달콤함은 타인의 몸속으로 옮겨갑니다. 정서는 이렇듯 우리 사이를 전이합니다.</p>
+  </div>
+
+  <!-- 작품 5 -->
+  <div class="section">
+    <div class="artwork-frame">
+      [작품 이미지 영역] 테칭 시에·린다 몬타노, 1년의 퍼포먼스
+    </div>
+    <div class="artwork-title">테칭 시에·린다 몬타노, &lt;Art/Life: One Year Performance&gt;</div>
+    <p class="artwork-desc">1년간 밧줄로 묶여 생활한 두 사람처럼, 우리는 타인의 취향에 노출되며 서로 영향을 주고받는 불가피한 묶임 속에 살아갑니다.</p>
+  </div>
+
+  <!-- 참여 폼 -->
   <div class="section">
     <h2>당신의 경계는 지금 어디로 향하고 있나요?</h2>
-    <p>최근 당신의 마음을 가장 끌어당긴 '좋아하는 것'을 하나만 적어주세요.</p>
+    <p class="artwork-desc">최근 당신의 마음을 가장 끌어당긴 '좋아하는 것'을 하나만 적어주세요.<br>당신의 점이 다른 누군가의 점과 이어집니다.</p>
     
-    <div class="input-box" id="form-area">
-      <input type="text" id="tasteInput" placeholder="예: 필름 카메라, 재즈 음악">
+    <div class="input-box">
+      <input type="text" id="tasteInput" placeholder="예: 필름 카메라, 재즈 음악, 여름밤">
       <br>
-      <button onclick="submitTaste()">전시 참여하기</button>
+      <button id="submitBtn" onclick="submitTaste()">전시 참여하기</button>
     </div>
+  </div>
 
-    <!-- 결과 애니메이션이 표시될 영역 -->
-    <div id="result-area">
-      <p>당신의 취향 곁에 누군가의 취향이 머뭅니다.</p>
-      <br>
-      <div class="connection">
-        <span class="my-taste" id="myTasteDisplay">나의 취향</span>
-        <div class="dot"></div>
-        <div class="line"></div>
-        <div class="dot"></div>
-        <span class="others-taste" id="otherTasteDisplay">불러오는 중...</span>
-      </div>
-      <p style="margin-top: 40px; font-size: 0.9rem; opacity: 0.7;">나와 너는 하나가 아니지만, 그렇다고 완전히 둘도 아닙니다.<br>우리는 이렇게 연결되어 있습니다.</p>
+  <!-- 피날레 화면 (페이지 전환 효과) -->
+  <div id="finale-screen">
+    <div class="connection">
+      <span class="my-taste" id="myTasteDisplay">나의 취향</span>
+      <div class="dot"></div>
+      <div class="line"></div>
+      <div class="dot"></div>
+      <span class="others-taste" id="otherTasteDisplay">불러오는 중...</span>
+    </div>
+    <div class="finale-text" id="finaleText">
+      <p style="color: #fff; font-size: 1.5rem; font-weight: bold; margin-bottom: 20px;">동심원의 확장</p>
+      나와 너는 하나가 아니지만, 그렇다고 완전히 둘도 아닙니다.<br>
+      처음에는 점 하나뿐이던 이 공간에 서로의 취향이 이어졌습니다.<br><br>
+      당신이 좋아하는 것 때문에 다른 누군가와 연결되었다는 것.<br>
+      우리의 경계는 오늘 조금 더 바깥으로 번졌습니다.
     </div>
   </div>
 
   <script>
-    // ★ 여기에 앱스 스크립트 웹앱 배포 URL을 붙여넣으세요!
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGOZMxmtJIPiFPuO-2aDKEwIrVk8bIfe2poIaWxmSsrQZE1ptfwUOVAWBxQkMzTsTq/exec";
+    // ★ 여기에 앱스 스크립트 웹앱 URL을 붙여넣으세요.
+    const SCRIPT_URL = "YOUR_WEB_APP_URL";
 
-    // 스크롤 시 섹션 부드럽게 나타나는 효과
+    // 1. 스크롤 인터랙션 (작품이 부드럽게 나타남)
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
         }
       });
-    }, { threshold: 0.3 });
+    }, { threshold: 0.2 });
     
     document.querySelectorAll('.section').forEach(section => {
       observer.observe(section);
     });
 
-    // 취향 제출 및 다른 사람의 취향 불러오기
+    // 2. 제출 및 피날레 화면 전환
     async function submitTaste() {
       const input = document.getElementById('tasteInput').value;
+      const btn = document.getElementById('submitBtn');
       if (!input) return alert("당신이 좋아하는 것을 적어주세요.");
 
-      // 화면 전환
-      document.getElementById('form-area').style.display = 'none';
-      document.getElementById('result-area').style.display = 'block';
+      // 버튼 상태 변경 (중복 클릭 방지)
+      btn.innerText = "연결 중...";
+      btn.disabled = true;
+
+      // 나의 취향 표시
       document.getElementById('myTasteDisplay').innerText = input;
 
-      // 1. 내 데이터 보내기 (POST)
-      fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ taste: input })
-      }).catch(e => console.log('저장 에러:', e));
-
-      // 2. 다른 사람 데이터 받아오기 (GET)
+      // 앱스 스크립트 통신 (POST & GET)
       try {
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ taste: input })
+        });
+
         const response = await fetch(SCRIPT_URL);
         const data = await response.json();
         document.getElementById('otherTasteDisplay').innerText = data.taste;
       } catch (error) {
-        document.getElementById('otherTasteDisplay').innerText = "누군가의 따뜻한 우주";
+        document.getElementById('otherTasteDisplay').innerText = "누군가의 따뜻한 마음";
       }
+
+      // 화면 전환 효과 (페이지가 넘어가는 듯한 연출)
+      document.body.style.overflow = "hidden"; // 뒤 배경 스크롤 막기
+      const finaleScreen = document.getElementById('finale-screen');
+      const finaleText = document.getElementById('finaleText');
+      
+      finaleScreen.style.display = "flex";
+      
+      // 약간의 지연 후 서서히 나타남
+      setTimeout(() => {
+        finaleScreen.style.opacity = "1";
+      }, 100);
+
+      // 선이 연결되고 난 후, 전시 기획서의 핵심 문구(동심원)가 나타남
+      setTimeout(() => {
+        finaleText.classList.add('show');
+      }, 1500);
     }
   </script>
 </body>
