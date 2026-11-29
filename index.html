@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>취향은 옮는다</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #000;
+      color: #fff;
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s, transform 1s;
+    }
+    .section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    h1 { font-size: 3rem; margin-bottom: 10px; font-weight: 800; }
+    h2 { font-size: 1.5rem; margin-bottom: 30px; font-weight: 300; opacity: 0.8; }
+    p { font-size: 1.1rem; line-height: 1.6; max-width: 600px; margin-bottom: 20px; word-break: keep-all; }
+    
+    /* 인터랙션 영역 디자인 */
+    .input-box {
+      margin-top: 40px;
+      padding: 30px;
+      border: 1px solid #444;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+    }
+    input[type="text"] {
+      padding: 15px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 8px;
+      width: 250px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 1.1rem;
+      background-color: #fff;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+    button:hover { transform: scale(1.05); }
+    
+    /* 전시 결과 화면 연결 선 디자인 */
+    #result-area {
+      display: none;
+      margin-top: 40px;
+    }
+    .connection {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .dot {
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 15px #fff;
+    }
+    .line {
+      width: 100px; height: 2px;
+      background: linear-gradient(90deg, #fff, rgba(255,255,255,0.2), #fff);
+      position: relative;
+    }
+    .my-taste { color: #A0C4FF; text-shadow: 0 0 10px #A0C4FF; }
+    .others-taste { color: #FFC6FF; text-shadow: 0 0 10px #FFC6FF; }
+  </style>
+</head>
+<body>
+
+  <div class="section visible">
+    <h1>취향은 옮는다</h1>
+    <h2>님만 님이 아니라 기룬 것은 다 님이다.</h2>
+    <p>스크롤을 내려 나의 경계가 어떻게 바깥으로 번지는지 확인해 보세요.</p>
+  </div>
+
+  <div class="section">
+    <p>"가장 개인적인 생명의 리듬이 모여 파동을 이룹니다."</p>
+    <p>라파엘 로사노-헤머의 공간처럼,<br>우리가 무언가를 열렬히 좋아하는 에너지는 타인과 동조됩니다.</p>
+  </div>
+
+  <div class="section">
+    <p>"각자의 취향(점)들이 빈 방을 채우다 못해 경계를 지워버립니다."</p>
+    <p>쿠사마 야요이의 점들처럼,<br>나의 선호는 타인과 섞이며 자아의 경계를 허물고 바깥으로 번집니다.</p>
+  </div>
+
+  <div class="section">
+    <h2>당신의 경계는 지금 어디로 향하고 있나요?</h2>
+    <p>최근 당신의 마음을 가장 끌어당긴 '좋아하는 것'을 하나만 적어주세요.</p>
+    
+    <div class="input-box" id="form-area">
+      <input type="text" id="tasteInput" placeholder="예: 필름 카메라, 재즈 음악">
+      <br>
+      <button onclick="submitTaste()">전시 참여하기</button>
+    </div>
+
+    <!-- 결과 애니메이션이 표시될 영역 -->
+    <div id="result-area">
+      <p>당신의 취향 곁에 누군가의 취향이 머뭅니다.</p>
+      <br>
+      <div class="connection">
+        <span class="my-taste" id="myTasteDisplay">나의 취향</span>
+        <div class="dot"></div>
+        <div class="line"></div>
+        <div class="dot"></div>
+        <span class="others-taste" id="otherTasteDisplay">불러오는 중...</span>
+      </div>
+      <p style="margin-top: 40px; font-size: 0.9rem; opacity: 0.7;">나와 너는 하나가 아니지만, 그렇다고 완전히 둘도 아닙니다.<br>우리는 이렇게 연결되어 있습니다.</p>
+    </div>
+  </div>
+
+  <script>
+    // ★ 여기에 앱스 스크립트 웹앱 배포 URL을 붙여넣으세요!
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGOZMxmtJIPiFPuO-2aDKEwIrVk8bIfe2poIaWxmSsrQZE1ptfwUOVAWBxQkMzTsTq/exec";
+
+    // 스크롤 시 섹션 부드럽게 나타나는 효과
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.3 });
+    
+    document.querySelectorAll('.section').forEach(section => {
+      observer.observe(section);
+    });
+
+    // 취향 제출 및 다른 사람의 취향 불러오기
+    async function submitTaste() {
+      const input = document.getElementById('tasteInput').value;
+      if (!input) return alert("당신이 좋아하는 것을 적어주세요.");
+
+      // 화면 전환
+      document.getElementById('form-area').style.display = 'none';
+      document.getElementById('result-area').style.display = 'block';
+      document.getElementById('myTasteDisplay').innerText = input;
+
+      // 1. 내 데이터 보내기 (POST)
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ taste: input })
+      }).catch(e => console.log('저장 에러:', e));
+
+      // 2. 다른 사람 데이터 받아오기 (GET)
+      try {
+        const response = await fetch(SCRIPT_URL);
+        const data = await response.json();
+        document.getElementById('otherTasteDisplay').innerText = data.taste;
+      } catch (error) {
+        document.getElementById('otherTasteDisplay').innerText = "누군가의 따뜻한 우주";
+      }
+    }
+  </script>
+</body>
+</html>
